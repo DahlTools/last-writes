@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Last Writes
+GenericName=Data Recovery Tool
+Comment=Cross-platform low-level ext4, NTFS, exFAT, FAT32 & raw data recovery
+Exec=last-writes
+Icon=org.lastwrites.app
+Terminal=false
+Categories=System;Utility;FileTools;
+Keywords=recovery;undelete;ext4;ntfs;exfat;fat32;disk;carving;
+StartupWMClass=org.lastwrites.app

@@ -1,0 +1,22 @@
+# Build directories
+build/
+build-*/
+out/
+CMakeUserPresets.json
+
+# Scan sessions & disk images
+*.lwscan
+*.oerscan
+*.img
+*.dd
+*.raw
+
+# IDE & OS clutter
+.vs/
+.vscode/
+.idea/
+*.vcxproj.user
+*.swp
+*~
+.DS_Store
+Thumbs.db

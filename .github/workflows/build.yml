@@ -1,0 +1,34 @@
+name: Cross-Platform Build & Test (Linux + Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libgtk-4-dev e2fsprogs
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j$(nproc)
+      - name: Run Automated Tests
+        run: ctest --test-dir build --output-on-failure --verbose
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & Build (Native Zero-Dependency Win32 + MSVC)
+        run: |
+          cmake -S . -B build
+          cmake --build build --config Release
+      - name: Run Automated Tests
+        run: ctest --test-dir build -C Release --output-on-failure --verbose

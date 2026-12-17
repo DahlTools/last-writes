@@ -1,0 +1,63 @@
+name: Build & Publish Release Binaries (Linux + Windows)
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libgtk-4-dev e2fsprogs
+
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j$(nproc)
+
+      - name: Run Automated Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package Linux Release Archive
+        run: |
+          mkdir -p dist/last-writes-linux-x86_64
+          cp build/last-writes build/last-writes-cli README.md LICENSE TRADEMARK.md dist/last-writes-linux-x86_64/
+          tar -czf last-writes-linux-x86_64.tar.gz -C dist last-writes-linux-x86_64
+
+      - name: Upload Linux Release Archive
+        uses: softprops/action-gh-release@v2
+        with:
+          files: last-writes-linux-x86_64.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure & Build (MSVC Release)
+        run: |
+          cmake -S . -B build
+          cmake --build build --config Release
+
+      - name: Run Automated Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package Windows Release Archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\last-writes-windows-x86_64 | Out-Null
+          Copy-Item build\Release\last-writes.exe, build\Release\last-writes-cli.exe, README.md, LICENSE, TRADEMARK.md dist\last-writes-windows-x86_64\
+          Compress-Archive -Path dist\last-writes-windows-x86_64 -DestinationPath last-writes-windows-x86_64.zip -Force
+
+      - name: Upload Windows Release Archive
+        uses: softprops/action-gh-release@v2
+        with:
+          files: last-writes-windows-x86_64.zip
